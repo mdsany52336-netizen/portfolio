@@ -1,0 +1,28 @@
+document.addEventListener('DOMContentLoaded',()=>{
+ const toggle=document.querySelector('.menu-toggle'),nav=document.querySelector('.nav');if(toggle&&nav)toggle.addEventListener('click',()=>nav.classList.toggle('open'));
+ const lb=document.querySelector('.lightbox');let currentImages=[],currentIndex=0,scale=1,tx=0,ty=0,pointers=new Map(),start=null;
+ if(lb){let image=lb.querySelector('img');image.draggable=false;let controls=document.createElement('div');controls.className='lightbox-controls';controls.innerHTML='<button type="button" data-action="prev" aria-label="Previous image">‹ Prev</button><button type="button" data-action="out" aria-label="Zoom out">−</button><button type="button" data-action="in" aria-label="Zoom in">＋</button><button type="button" data-action="fit">Fit</button><button type="button" data-action="next" aria-label="Next image">Next ›</button>';lb.appendChild(controls);let close=lb.querySelector('button:not([data-action])');if(close)close.classList.add('lightbox-close');
+ const apply=()=>image.style.transform=`translate(${tx}px,${ty}px) scale(${scale})`;const reset=()=>{scale=1;tx=0;ty=0;apply()};const show=(idx)=>{if(!currentImages.length)return;currentIndex=(idx+currentImages.length)%currentImages.length;image.src=currentImages[currentIndex].src;image.alt=currentImages[currentIndex].alt||'Expanded image';reset()};
+ document.querySelectorAll('.gallery img,.zoomable').forEach(img=>img.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const group=img.closest('.gallery');currentImages=group?[...group.querySelectorAll('img')]:[img];currentIndex=currentImages.indexOf(img);show(currentIndex);lb.classList.add('open')}));
+ controls.addEventListener('click',e=>{const button=e.target.closest('button[data-action]');if(!button)return;const a=button.dataset.action;if(a==='in')scale=Math.min(5,scale+.25);if(a==='out')scale=Math.max(.5,scale-.25);if(a==='fit')reset();if(a==='next')show(currentIndex+1);if(a==='prev')show(currentIndex-1);apply()});
+ lb.addEventListener('click',e=>{if(e.target===lb||e.target.classList.contains('lightbox-close'))lb.classList.remove('open')});document.addEventListener('keydown',e=>{if(!lb.classList.contains('open'))return;if(e.key==='Escape')lb.classList.remove('open');if(e.key==='ArrowRight')show(currentIndex+1);if(e.key==='ArrowLeft')show(currentIndex-1);if(e.key==='+'||e.key==='=')scale=Math.min(5,scale+.25);if(e.key==='-')scale=Math.max(.5,scale-.25);apply()});
+ lb.addEventListener('wheel',e=>{if(!lb.classList.contains('open'))return;e.preventDefault();scale=Math.max(.5,Math.min(5,scale+(e.deltaY<0?.15:-.15)));apply()},{passive:false});
+ let pinchBase=null;image.addEventListener('pointerdown',e=>{image.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===1){start={x:e.clientX-tx,y:e.clientY-ty};image.style.cursor='grabbing'}else if(pointers.size===2){const pts=[...pointers.values()];pinchBase={distance:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y),scale};start=null}});image.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===2&&pinchBase){const pts=[...pointers.values()];const d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);scale=Math.max(.5,Math.min(5,pinchBase.scale*d/pinchBase.distance));apply()}else if(start){tx=e.clientX-start.x;ty=e.clientY-start.y;apply()}});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>image.addEventListener(ev,e=>{pointers.delete(e.pointerId);if(pointers.size<2)pinchBase=null;if(pointers.size===0)start=null;image.style.cursor='grab'}));
+ }
+ document.querySelectorAll('.return-origin').forEach(link=>link.addEventListener('click',e=>{if(document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1){e.preventDefault();history.back()}}));
+ const productPages=['chicken-biryani.html','chicken-tehari.html','chicken-roast.html','egg-korma.html','spicy-samosa.html','special-offer.html','potato-finger.html','dessert.html','sweets.html','menu.html'];
+ document.querySelectorAll('[data-product-prev],[data-product-next]').forEach(btn=>btn.addEventListener('click',()=>{const file=location.pathname.split('/').pop();const i=productPages.indexOf(file);if(i<0)return;const step=btn.hasAttribute('data-product-next')?1:-1;location.href=productPages[(i+step+productPages.length)%productPages.length]}));
+ document.querySelectorAll('.investor-form').forEach(form=>form.addEventListener('submit',e=>{e.preventDefault();const data=Object.fromEntries(new FormData(form).entries());const business=form.dataset.business;const subject=encodeURIComponent(`Investor Inquiry – ${business}`);const body=encodeURIComponent(`Business: ${business}
+Name: ${data.name}
+Company: ${data.company||'Not provided'}
+Email: ${data.email}
+Phone: ${data.phone}
+Country: ${data.country}
+Investor Type: ${data.investor_type}
+Investment Type: ${data.investment_type}
+Amount: ${data.amount}
+Purpose: ${data.purpose}
+Experience: ${data.experience||'Not applicable'}
+Message: ${data.message}`);const result=form.querySelector('.form-result');result.textContent='Your email draft is being prepared. Please review it and send from your email app.';window.location.href=`mailto:creative4syl@gmail.com?subject=${subject}&body=${body}`}));
+});
+(function(){const key='smh-portfolio-theme';try{if(localStorage.getItem(key)==='dark')document.body.classList.add('dark-mode')}catch(e){}document.querySelectorAll('.theme-toggle').forEach(b=>b.addEventListener('click',()=>{document.body.classList.toggle('dark-mode');try{localStorage.setItem(key,document.body.classList.contains('dark-mode')?'dark':'light')}catch(e){}}))})();

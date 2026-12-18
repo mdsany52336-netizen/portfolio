@@ -1,0 +1,12 @@
+const SUPABASE_URL="https://psgfbpxfygzsezkdsksg.supabase.co";
+const SUPABASE_KEY="sb_publishable_LGEvR4F880hzNuzsFjYa9Q_ht8btzTy";
+const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+document.addEventListener('DOMContentLoaded',async()=>{
+ const likes=[...document.querySelectorAll('.like-btn')];
+ if(!likes.length)return;
+ let visitorId=localStorage.getItem('portfolio_visitor_id');if(!visitorId){visitorId=crypto.randomUUID();localStorage.setItem('portfolio_visitor_id',visitorId)}
+ async function loadLikes(){const {data,error}=await supabaseClient.rpc('get_portfolio_like_counts');if(error){console.warn(error);return}likes.forEach(b=>{const row=(data||[]).find(x=>x.target===b.dataset.target);const span=b.querySelector('[data-count]')||b.querySelector('span');if(span)span.textContent=row?row.total_likes:0})}
+ likes.forEach(b=>b.addEventListener('click',async()=>{const {error}=await supabaseClient.from('portfolio_likes').insert({target:b.dataset.target,visitor_id:visitorId});if(error&&error.code==='23505'){alert('You have already liked this item from this browser.')}else if(error){alert('Unable to submit Like. Please try again.');console.error(error)}await loadLikes()}));await loadLikes();
+ const form=document.getElementById('comment-form');if(form)form.addEventListener('submit',async e=>{e.preventDefault();const status=document.getElementById('comment-status');status.textContent='Submitting...';const {error}=await supabaseClient.from('portfolio_comments').insert({name:document.getElementById('visitor-name').value.trim(),email:document.getElementById('visitor-email').value.trim(),message:document.getElementById('visitor-message').value.trim(),status:'pending'});if(error){status.textContent='Unable to submit comment. Please try again.';console.error(error);return}status.textContent='Thank you! Your comment has been submitted for approval.';form.reset()});
+ const approved=document.getElementById('approved-comments');if(approved){const {data,error}=await supabaseClient.from('portfolio_comments').select('name,message,created_at').eq('status','approved').order('created_at',{ascending:false});approved.textContent='';if(error)approved.textContent='Unable to load comments.';else if(!data?.length)approved.textContent='No approved comments yet.';else data.forEach(c=>{const d=document.createElement('article');d.className='like-card';const n=document.createElement('strong');n.textContent=c.name;const p=document.createElement('p');p.textContent=c.message;d.append(n,p);approved.append(d)})}
+});
