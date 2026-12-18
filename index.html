@@ -92,5 +92,250 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_KEY
 );
 </script>
+<!-- PORTFOLIO LIKE AND COMMENT SECTION -->
+
+<section id="visitor-feedback" style="max-width:900px;margin:50px auto;padding:25px;font-family:Arial,sans-serif;">
+
+  <h2>Share Your Appreciation</h2>
+  <p>Support my portfolio and creative projects with a Like.</p>
+
+  <div id="like-buttons">
+
+    <div>
+      <h3>Overall Portfolio</h3>
+      <button class="like-btn" data-target="portfolio">
+        ❤️ Like <span>0</span>
+      </button>
+    </div>
+
+    <div>
+      <h3>Sukhaddo</h3>
+      <button class="like-btn" data-target="sukhaddo">
+        ❤️ Like <span>0</span>
+      </button>
+    </div>
+
+    <div>
+      <h3>Creative AI Solutions</h3>
+      <button class="like-btn" data-target="creative-ai-solutions">
+        ❤️ Like <span>0</span>
+      </button>
+    </div>
+
+    <div>
+      <h3>M/S M.A. Subhan Renovation</h3>
+      <button class="like-btn" data-target="ma-subhan-renovation">
+        ❤️ Like <span>0</span>
+      </button>
+    </div>
+
+  </div>
+
+  <hr style="margin:35px 0;">
+
+  <h2>Leave a Comment</h2>
+  <p>Your feedback is valuable to me.</p>
+
+  <form id="comment-form">
+
+    <input
+      type="text"
+      id="visitor-name"
+      placeholder="Your Name"
+      required
+      maxlength="80"
+      style="width:100%;padding:12px;margin:8px 0;"
+    >
+
+    <input
+      type="email"
+      id="visitor-email"
+      placeholder="Your Email"
+      required
+      maxlength="254"
+      style="width:100%;padding:12px;margin:8px 0;"
+    >
+
+    <textarea
+      id="visitor-message"
+      placeholder="Write your comment..."
+      required
+      minlength="5"
+      maxlength="2000"
+      style="width:100%;padding:12px;margin:8px 0;height:120px;"
+    ></textarea>
+
+    <button type="submit" style="padding:12px 25px;cursor:pointer;">
+      Submit Comment
+    </button>
+
+  </form>
+
+  <p id="comment-status"></p>
+
+  <hr style="margin:35px 0;">
+
+  <h2>Visitor Feedback</h2>
+  <div id="approved-comments">
+    Loading comments...
+  </div>
+
+</section>
+
+<script>
+document.addEventListener("DOMContentLoaded", async function () {
+
+  const client = supabaseClient;
+
+  let visitorId = localStorage.getItem("portfolio_visitor_id");
+
+  if (!visitorId) {
+    visitorId = crypto.randomUUID();
+    localStorage.setItem("portfolio_visitor_id", visitorId);
+  }
+
+  // LOAD LIKE COUNTS
+
+  async function loadLikes() {
+
+    const { data, error } = await client.rpc(
+      "get_portfolio_like_counts"
+    );
+
+    if (error) {
+      console.error(error);
+      return;
+    }
+
+    document.querySelectorAll(".like-btn").forEach(button => {
+      const target = button.dataset.target;
+      const record = data.find(item => item.target === target);
+
+      button.querySelector("span").textContent =
+        record ? record.total_likes : 0;
+    });
+  }
+
+  // SUBMIT LIKES
+
+  document.querySelectorAll(".like-btn").forEach(button => {
+
+    button.addEventListener("click", async function () {
+
+      const target = this.dataset.target;
+
+      const { error } = await client
+        .from("portfolio_likes")
+        .insert({
+          target: target,
+          visitor_id: visitorId
+        });
+
+      if (error && error.code !== "23505") {
+        alert("Unable to submit Like. Please try again.");
+        console.error(error);
+        return;
+      }
+
+      if (error && error.code === "23505") {
+        alert("You have already liked this item from this browser.");
+      }
+
+      await loadLikes();
+
+    });
+
+  });
+
+  // SUBMIT COMMENTS
+
+  document.getElementById("comment-form")
+    .addEventListener("submit", async function (event) {
+
+      event.preventDefault();
+
+      const name = document.getElementById("visitor-name").value.trim();
+      const email = document.getElementById("visitor-email").value.trim();
+      const message = document.getElementById("visitor-message").value.trim();
+
+      const status = document.getElementById("comment-status");
+
+      status.textContent = "Submitting...";
+
+      const { error } = await client
+        .from("portfolio_comments")
+        .insert({
+          name: name,
+          email: email,
+          message: message,
+          status: "pending"
+        });
+
+      if (error) {
+        status.textContent = "Unable to submit comment. Please try again.";
+        console.error(error);
+        return;
+      }
+
+      status.textContent =
+        "Thank you! Your comment has been submitted for approval.";
+
+      this.reset();
+
+    });
+
+  // LOAD APPROVED COMMENTS
+
+  async function loadComments() {
+
+    const container = document.getElementById("approved-comments");
+
+    const { data, error } = await client
+      .from("portfolio_comments")
+      .select("name,message,created_at")
+      .eq("status", "approved")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      container.textContent = "Unable to load comments.";
+      console.error(error);
+      return;
+    }
+
+    container.innerHTML = "";
+
+    if (!data.length) {
+      container.textContent = "No approved comments yet.";
+      return;
+    }
+
+    data.forEach(comment => {
+
+      const card = document.createElement("div");
+      card.style.padding = "15px";
+      card.style.margin = "12px 0";
+      card.style.border = "1px solid #ddd";
+      card.style.borderRadius = "8px";
+
+      const name = document.createElement("strong");
+      name.textContent = comment.name;
+
+      const message = document.createElement("p");
+      message.textContent = comment.message;
+
+      card.appendChild(name);
+      card.appendChild(message);
+
+      container.appendChild(card);
+
+    });
+
+  }
+
+  await loadLikes();
+  await loadComments();
+
+});
+</script>
 </body>
 </html>
