@@ -1,6 +1,95 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <style>
+/* Premium Like Button */
+.like-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 11px 19px;
+  border: 1px solid #2563eb;
+  border-radius: 30px;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(15,23,42,0.12);
+}
+.like-btn:hover {
+  background: #2563eb;
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(37,99,235,0.25);
+}
+.like-btn .like-icon {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: 0 0 auto;
+}
+.like-btn .like-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 25px;
+  height: 25px;
+  padding: 0 7px;
+  border-radius: 20px;
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 12px;
+}
+.like-btn:hover .like-count {
+  background: #ffffff;
+  color: #2563eb;
+}
+#visitor-feedback {
+  color: #0f172a;
+  background: #f8faff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  box-shadow: 0 12px 35px rgba(15,23,42,0.06);
+}
+#visitor-feedback h2 {
+  color: #0f172a;
+  font-weight: 800;
+}
+#visitor-feedback h3 {
+  color: #1e40af;
+  font-size: 17px;
+  margin-bottom: 12px;
+}
+#visitor-feedback input,
+#visitor-feedback textarea {
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  font: inherit;
+  outline: none;
+}
+#visitor-feedback input:focus,
+#visitor-feedback textarea:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+}
+#comment-form button {
+  background: #0f172a;
+  color: #ffffff;
+  border: 1px solid #2563eb;
+  border-radius: 9px;
+  font-weight: 700;
+  transition: 0.3s ease;
+}
+#comment-form button:hover {
+  background: #2563eb;
+}
+</style>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f9fc">
@@ -103,29 +192,33 @@ const supabaseClient = window.supabase.createClient(
 
     <div>
       <h3>Overall Portfolio</h3>
-      <button class="like-btn" data-target="portfolio">
-        ❤️ Like <span>0</span>
+      <button class="like-btn" data-target="portfolio" type="button">
+        <svg class="like-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg>
+        Like <span class="like-count">0</span>
       </button>
     </div>
 
     <div>
       <h3>Sukhaddo</h3>
-      <button class="like-btn" data-target="sukhaddo">
-        ❤️ Like <span>0</span>
+      <button class="like-btn" data-target="sukhaddo" type="button">
+        <svg class="like-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg>
+        Like <span class="like-count">0</span>
       </button>
     </div>
 
     <div>
       <h3>Creative AI Solutions</h3>
-      <button class="like-btn" data-target="creative-ai-solutions">
-        ❤️ Like <span>0</span>
+      <button class="like-btn" data-target="creative-ai-solutions" type="button">
+        <svg class="like-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg>
+        Like <span class="like-count">0</span>
       </button>
     </div>
 
     <div>
       <h3>M/S M.A. Subhan Renovation</h3>
-      <button class="like-btn" data-target="ma-subhan-renovation">
-        ❤️ Like <span>0</span>
+      <button class="like-btn" data-target="ma-subhan-renovation" type="button">
+        <svg class="like-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg>
+        Like <span class="like-count">0</span>
       </button>
     </div>
 
