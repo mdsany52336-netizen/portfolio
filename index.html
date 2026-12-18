@@ -38,5 +38,34 @@
     document.getElementById('year').textContent=new Date().getFullYear();
     const items=document.querySelectorAll('.reveal');if('IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}}),{threshold:.12});items.forEach(el=>observer.observe(el))}else items.forEach(el=>el.classList.add('visible'));
   </script>
+<!-- Portfolio FAQ Section -->
+<section id="faq" style="padding:50px 20px;max-width:900px;margin:auto;">
+  <h2>Frequently Asked Questions</h2>
+
+  <details>
+    <summary>Who is Sunny?</summary>
+    <p>Sunny is a sales, marketing and design professional with an interest in AI solutions and entrepreneurship.</p>
+  </details>
+
+  <details>
+    <summary>What projects are featured in this portfolio?</summary>
+    <p>This portfolio showcases three projects: Sukhaddo, Creative AI Solutions, and M/S M.A. Subhan Renovation.</p>
+  </details>
+
+  <details>
+    <summary>Are these projects designed by Sunny?</summary>
+    <p>Yes. The featured branding and graphic design works are presented as Sunny's own creative projects.</p>
+  </details>
+
+  <details>
+    <summary>How can I contact Sunny?</summary>
+    <p>Email: creative4syl@gmail.com<br>WhatsApp: +8801611059190</p>
+  </details>
+
+  <details>
+    <summary>Is custom design work available?</summary>
+    <p>Yes. You can contact Sunny to discuss your design requirements and project ideas.</p>
+  </details>
+</section>
 </body>
 </html>
