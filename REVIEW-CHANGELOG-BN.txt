@@ -1,0 +1,18 @@
+Portfolio CMS Review Draft — পরিবর্তনের সারাংশ
+
+নতুন/পরিবর্তিত:
+- admin.html: নতুন responsive CMS dashboard; Admin Login; Overview; All Content CRUD; publish/unpublish; image/PDF upload; Website Settings; Media Library; FAQ; Visitor Comments.
+- assets/js/cms-public.js: public-side published content reader, FAQ reader, limited profile/contact settings integration.
+- Public HTML pages-এ CMS reader script যুক্ত হয়েছে; পুরোনো content ও page design মুছে ফেলা হয়নি।
+- CMS-SETUP-BN.md: content JSON examples, setup notes, known limitations ও test checklist.
+
+সংরক্ষিত:
+- Existing assets, CSS, project/product/experience detail pages.
+- Existing Supabase URL and publishable key.
+- Existing comments, FAQs, likes data model and legacy client script.
+
+গুরুত্বপূর্ণ:
+- এটি review draft, live Supabase end-to-end tested নয়।
+- Supabase RLS policy-এর সম্পূর্ণ SQL predicates screenshot-এ দৃশ্যমান ছিল না; production security নিশ্চিত বলা যাচ্ছে না।
+- CMS content পুরোনো static content-এর পাশে additional block হিসেবে render হয়; duplicate data এড়াতে CMS-এ একই তথ্য আবার যোগ করার আগে সিদ্ধান্ত নিতে হবে।
+- Investor inquiry এখনো mailto flow.
